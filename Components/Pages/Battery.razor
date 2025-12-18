@@ -1,0 +1,62 @@
+@page "/battery"
+@using MauiBattery = Microsoft.Maui.Devices.Battery
+
+
+<h3>Batería</h3>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title">Estado de la Batería</h5>
+        <p class="card-text @(batteryLevel < 0.2 ? "text-danger" : "")">
+            <strong>Nivel:</strong> @(batteryLevel.ToString("P0"))
+        </p>
+        <p class="card-text">
+            <strong>Estado:</strong> @GetStateInSpanish(batteryState)
+        </p>
+    </div>
+</div>
+
+@code {
+    private double batteryLevel;
+    private BatteryState batteryState;
+
+    protected override void OnInitialized()
+    {
+        ReadBatteryInfo();
+        MauiBattery.Default.BatteryInfoChanged += Battery_BatteryInfoChanged;
+    }
+
+    private void Battery_BatteryInfoChanged(object? sender, BatteryInfoChangedEventArgs e)
+    {
+        batteryLevel = e.ChargeLevel;
+        batteryState = e.State;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ReadBatteryInfo()
+    {
+        batteryLevel = MauiBattery.Default.ChargeLevel;
+        batteryState = MauiBattery.Default.State;
+    }
+
+
+    public void Dispose()
+    {
+        MauiBattery.Default.BatteryInfoChanged -= Battery_BatteryInfoChanged;
+    }
+
+    private string GetStateInSpanish(BatteryState state)
+    {
+        return state switch
+        {
+            BatteryState.Charging => "Cargando",
+            BatteryState.Discharging => "Descargando",
+            BatteryState.Full => "Lleno",
+            BatteryState.NotCharging => "No está cargando",
+            BatteryState.NotPresent => "No presente",
+            BatteryState.Unknown => "Desconocido",
+            _ => "Desconocido"
+        };
+    }
+}
+
